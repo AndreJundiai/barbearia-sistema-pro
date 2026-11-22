@@ -31,6 +31,15 @@
         </template>
     </ol>
 
+    <div x-show="offline" x-cloak class="mb-6 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
+        O agendamento online está indisponível no momento.
+        @if ($wa = \App\Models\Setting::whatsappUrl('Olá! Quero agendar um horário.'))
+            <a href="{{ $wa }}" target="_blank" rel="noopener" class="font-semibold underline">Agende pelo WhatsApp</a>.
+        @else
+            Tente novamente em alguns minutos.
+        @endif
+    </div>
+
     <div x-show="error" x-cloak x-transition class="mb-6 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200 flex items-start gap-3" role="alert">
         <svg class="w-5 h-5 shrink-0 text-red-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
         <span class="flex-1" x-text="error"></span>
@@ -271,8 +280,12 @@ function booking() {
         sending: false,
         error: null,
         mpPublicKey: @json($mpPublicKey),
+        endpoints: @json($endpoints),
+        offline: false,
 
-        init() {
+        async init() {
+            if (this.endpoints.live) await this.loadLive();
+
             // Lembra os dados do cliente para a próxima vez
             try {
                 const saved = JSON.parse(localStorage.getItem('booking-client') || 'null');
@@ -286,6 +299,22 @@ function booking() {
             if (s) { this.service = s; this.step = 2; }
             if (h) { this.hairdresser = h; if (s) this.toDateStep(); }
             if (!s && this.services.length === 1) this.pickService(this.services[0]);
+        },
+
+        // Site estático: preços, equipe e dias vêm do sistema na hora (não da última publicação)
+        async loadLive() {
+            try {
+                const r = await fetch(this.endpoints.live, { headers: { Accept: 'application/json' } });
+                if (!r.ok) throw new Error();
+                const data = await r.json();
+                this.services = data.services;
+                this.hairdressers = data.hairdressers;
+                this.days = data.days;
+                this.mpPublicKey = data.mp_public_key;
+                if (!data.payments_enabled && this.payment !== 'pay_later') this.payment = 'pay_later';
+            } catch (e) {
+                this.offline = true;
+            }
         },
 
         pickService(s) { this.service = s; this.time = null; this.hairdresser ? this.toDateStep() : (this.step = 2); this.scrollTop(); },
@@ -306,7 +335,7 @@ function booking() {
             this.loadingSlots = true;
             try {
                 const params = new URLSearchParams({ date: this.date, hairdresser_id: this.hairdresser.id, service_id: this.service.id });
-                const r = await fetch(`{{ route('booking.availability') }}?${params}`, { headers: { Accept: 'application/json' } });
+                const r = await fetch(`${this.endpoints.availability}?${params}`, { headers: { Accept: 'application/json' } });
                 this.slots = r.ok ? await r.json() : [];
             } catch (e) {
                 this.slots = [];
@@ -386,7 +415,7 @@ function booking() {
                 let card = {};
                 if (this.payment === 'credit_card') card = await this.tokenizeCard();
 
-                const r = await fetch(`{{ route('booking.process') }}`, {
+                const r = await fetch(this.endpoints.process, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

@@ -5,9 +5,13 @@
  * - Arquivos estáticos (ícones, imagens, fontes): cache primeiro.
  * - Nunca intercepta POST, API do Mercado Pago nem o painel.
  */
-const VERSION = 'v3';
+const VERSION = 'v4';
 const STATIC_CACHE = `static-${VERSION}`;
-const PRECACHE = ['/offline.html', '/icons/icon-192.png', '/icons/icon-512.png', '/images/hero.jpg'];
+// Caminhos relativos à pasta do service worker: funciona na raiz do domínio
+// e também em subpastas (ex.: GitHub Pages em /barbearia-sistema-pro/).
+const at = (path) => new URL(path, self.registration.scope).href;
+const OFFLINE = at('offline.html');
+const PRECACHE = [OFFLINE, at('icons/icon-192.png'), at('icons/icon-512.png'), at('images/hero.jpg')];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(STATIC_CACHE).then((c) => c.addAll(PRECACHE)));
@@ -30,7 +34,7 @@ self.addEventListener('fetch', (event) => {
 
   // Navegação: rede primeiro, offline como reserva
   if (req.mode === 'navigate') {
-    event.respondWith(fetch(req).catch(() => caches.match('/offline.html')));
+    event.respondWith(fetch(req).catch(() => caches.match(OFFLINE)));
     return;
   }
 

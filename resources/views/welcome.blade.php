@@ -23,7 +23,7 @@
 @section('content')
     {{-- HERO --}}
     <section class="relative min-h-[92svh] flex items-end sm:items-center overflow-hidden">
-        <img src="/images/hero.jpg" alt="" class="absolute inset-0 w-full h-full object-cover opacity-60" fetchpriority="high">
+        <img src="{{ asset('images/hero.jpg') }}" alt="" class="absolute inset-0 w-full h-full object-cover opacity-60" fetchpriority="high">
         <div class="absolute inset-0 bg-gradient-to-t from-ink via-ink/70 to-ink/30"></div>
         <div class="relative max-w-6xl mx-auto px-4 sm:px-6 pt-28 pb-16 sm:py-0 w-full">
             <div class="max-w-2xl rise">

@@ -22,6 +22,28 @@ class Agenda
         return ! in_array((string) $date->dayOfWeek, $closed, true);
     }
 
+    /**
+     * Próximos dias em que a barbearia abre, para o seletor de datas.
+     *
+     * @return array<int, array{date:string, weekday:string, day:string, month:string}>
+     */
+    public function bookableDays(): array
+    {
+        $today = now(config('app.timezone'))->startOfDay();
+
+        return collect(range(0, (int) Setting::get('booking_days_ahead', 30)))
+            ->map(fn (int $i) => $today->copy()->addDays($i))
+            ->filter(fn (Carbon $d) => $this->isOpenOn($d))
+            ->map(fn (Carbon $d) => [
+                'date' => $d->format('Y-m-d'),
+                'weekday' => $d->isToday() ? 'Hoje' : ($d->isTomorrow() ? 'Amanhã' : ucfirst($d->translatedFormat('D'))),
+                'day' => $d->format('d'),
+                'month' => ucfirst($d->translatedFormat('M')),
+            ])
+            ->values()
+            ->all();
+    }
+
     /** @return array<int, array{time:string, available:bool}> */
     public function slots(Carbon $date, Hairdresser $hairdresser, Service $service, ?int $ignoreAppointmentId = null): array
     {
