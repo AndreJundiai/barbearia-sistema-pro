@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Appointment;
-use App\Models\GalleryImage;
 use App\Models\Hairdresser;
 use App\Models\Service;
 use App\Models\Setting;
@@ -13,7 +12,6 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use MercadoPago\Client\Payment\PaymentClient;
 use MercadoPago\MercadoPagoConfig;
@@ -27,39 +25,13 @@ class GuestBookingController extends Controller
 
     public function index()
     {
-        $payments = $this->paymentConfig();
-
         return view('booking.index', [
             'services' => Service::active()->ordered()->get(),
             'hairdressers' => Hairdresser::active()->orderBy('name')->get(),
-            'mpPublicKey' => $payments['mp_public_key'],
-            'paymentsEnabled' => $payments['payments_enabled'],
+            'mpPublicKey' => config('services.mercadopago.public_key'),
+            'paymentsEnabled' => ! empty(config('services.mercadopago.access_token')),
             'allowPayLater' => (bool) Setting::get('allow_pay_later'),
             'days' => $this->agenda->bookableDays(),
-            'endpoints' => $this->endpoints(),
-        ]);
-    }
-
-    /**
-     * Catálogo público para o site estático (GitHub Pages) e para a exportação.
-     * Não expõe telefone nem comissão dos profissionais.
-     */
-    public function catalog()
-    {
-        $publicSettings = [
-            'shop_name', 'slogan', 'about', 'whatsapp', 'instagram', 'address', 'city',
-            'open_time', 'close_time', 'lunch_start', 'lunch_end', 'slot_interval', 'closed_days',
-            'booking_days_ahead', 'min_notice_minutes', 'cancel_notice_hours', 'loyalty_target', 'allow_pay_later',
-        ];
-
-        return response()->json([
-            'settings' => array_intersect_key(Setting::all_values(), array_flip($publicSettings)),
-            'services' => Service::active()->ordered()->get(['id', 'name', 'description', 'duration_minutes', 'price', 'featured', 'sort_order']),
-            'hairdressers' => Hairdresser::active()->orderBy('name')->get(['id', 'name', 'specialty', 'bio', 'instagram']),
-            'gallery' => GalleryImage::latest()->limit(30)->get(['id', 'title', 'description', 'path'])
-                ->map(fn ($img) => [...$img->toArray(), 'url' => Storage::url($img->path)]),
-            'days' => $this->agenda->bookableDays(),
-            ...$this->paymentConfig(),
         ]);
     }
 
@@ -320,31 +292,6 @@ class GuestBookingController extends Controller
             'cc_rejected_max_attempts' => 'Limite de tentativas excedido. Tente outro cartão ou PIX.',
             default => 'Pagamento recusado pelo emissor do cartão. Tente outro cartão ou PIX.',
         };
-    }
-
-    /** Na exportação estática os dados de pagamento vêm da API (config barbearia.static). */
-    private function paymentConfig(): array
-    {
-        return config('barbearia.static') ?? [
-            'payments_enabled' => ! empty(config('services.mercadopago.access_token')),
-            'mp_public_key' => config('services.mercadopago.public_key'),
-        ];
-    }
-
-    /** URLs usadas pelo JavaScript do agendamento: mesmas do site, ou da API quando exportado. */
-    private function endpoints(): array
-    {
-        $api = rtrim((string) config('barbearia.api_url'), '/');
-
-        return $api ? [
-            'availability' => $api.'/api/disponibilidade',
-            'process' => $api.'/api/agendar',
-            'live' => $api.'/api/agenda',
-        ] : [
-            'availability' => route('booking.availability'),
-            'process' => route('booking.process'),
-            'live' => null,
-        ];
     }
 
     private function fail(string $message, int $status)

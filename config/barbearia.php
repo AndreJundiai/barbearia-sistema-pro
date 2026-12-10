@@ -25,11 +25,6 @@ return [
     'min_notice_minutes' => 30, // antecedência mínima para agendar
     'cancel_notice_hours' => 2, // até quantas horas antes o cliente pode cancelar pelo link
 
-    // Site estático (GitHub Pages): endereço do sistema Laravel que recebe os agendamentos.
-    // Vazio = o próprio site. Preenchido automaticamente pelo comando site:export.
-    'api_url' => null,
-    'static' => null,
-
     // Pagamento e fidelidade
     'allow_pay_later' => '1',
     'loyalty_target' => 10,     // a cada X atendimentos, 1 grátis
