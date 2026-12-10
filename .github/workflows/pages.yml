@@ -5,7 +5,7 @@ name: Site no GitHub Pages
 on:
   workflow_dispatch:
   push:
-    branches: [main, ccr-de34b2ec-d4t731]
+    branches: [main]
     paths:
       - 'app/**'
       - 'resources/**'
