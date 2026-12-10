@@ -17,6 +17,7 @@ class StaticSiteTest extends TestCase
     use RefreshDatabase;
 
     private Service $service;
+
     private Hairdresser $barber;
 
     protected function setUp(): void

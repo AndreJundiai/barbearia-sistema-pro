@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Appointment;
+use App\Models\GalleryImage;
 use App\Models\Hairdresser;
 use App\Models\Service;
 use App\Models\Setting;
@@ -12,7 +13,10 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use MercadoPago\Client\Payment\PaymentClient;
+use MercadoPago\MercadoPagoConfig;
 
 class GuestBookingController extends Controller
 {
@@ -52,8 +56,8 @@ class GuestBookingController extends Controller
             'settings' => array_intersect_key(Setting::all_values(), array_flip($publicSettings)),
             'services' => Service::active()->ordered()->get(['id', 'name', 'description', 'duration_minutes', 'price', 'featured', 'sort_order']),
             'hairdressers' => Hairdresser::active()->orderBy('name')->get(['id', 'name', 'specialty', 'bio', 'instagram']),
-            'gallery' => \App\Models\GalleryImage::latest()->limit(30)->get(['id', 'title', 'description', 'path'])
-                ->map(fn ($img) => [...$img->toArray(), 'url' => \Illuminate\Support\Facades\Storage::url($img->path)]),
+            'gallery' => GalleryImage::latest()->limit(30)->get(['id', 'title', 'description', 'path'])
+                ->map(fn ($img) => [...$img->toArray(), 'url' => Storage::url($img->path)]),
             'days' => $this->agenda->bookableDays(),
             ...$this->paymentConfig(),
         ]);
@@ -200,8 +204,8 @@ class GuestBookingController extends Controller
         // Se o webhook não chegou, consulta o Mercado Pago diretamente
         if ($appointment->payment_status !== 'paid' && $appointment->payment_id && config('services.mercadopago.access_token')) {
             try {
-                \MercadoPago\MercadoPagoConfig::setAccessToken(config('services.mercadopago.access_token'));
-                $payment = (new \MercadoPago\Client\Payment\PaymentClient())->get((int) $appointment->payment_id);
+                MercadoPagoConfig::setAccessToken(config('services.mercadopago.access_token'));
+                $payment = (new PaymentClient)->get((int) $appointment->payment_id);
                 if (($payment->status ?? null) === 'approved') {
                     $this->appointments->markPaid($appointment->load('service', 'customer'));
                     $this->appointments->notify($appointment, 'confirmation');
@@ -241,8 +245,8 @@ class GuestBookingController extends Controller
 
     private function chargeMercadoPago(Request $request, array $data, Service $service, ?string $email): array
     {
-        \MercadoPago\MercadoPagoConfig::setAccessToken(config('services.mercadopago.access_token'));
-        $client = new \MercadoPago\Client\Payment\PaymentClient();
+        MercadoPagoConfig::setAccessToken(config('services.mercadopago.access_token'));
+        $client = new PaymentClient;
 
         $payload = [
             'transaction_amount' => (float) $service->price,
