@@ -19,7 +19,9 @@ on:
     - cron: '17 9 * * *' # todo dia, para atualizar preços e equipe
 
 permissions:
-  contents: write
+  contents: write   # atualizar o branch gh-pages
+  pages: write      # publicar pelo modo "GitHub Actions"
+  id-token: write
 
 concurrency:
   group: pages
@@ -69,3 +71,20 @@ jobs:
           publish_branch: gh-pages
           force_orphan: true
           commit_message: 'Publica site estático'
+
+      - name: Empacotar para o GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  # Usado quando Settings > Pages > Source está em "GitHub Actions".
+  # Se estiver em "Deploy from a branch" (gh-pages), o passo acima já basta.
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
