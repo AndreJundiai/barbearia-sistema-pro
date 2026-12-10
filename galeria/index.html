@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="csrf-token" content="dgviN750QMpcNTEveaLaesOmSmuyfSMzIhKgvVLu">
+
+        <title>Galeria | Barbearia Elite</title>
+    <meta name="description" content="Veja cortes e barbas feitos na Barbearia Elite e agende o seu.">
+    <link rel="canonical" href="https://AndreJundiai.github.io/barbearia-sistema-pro/galeria/">
+
+    
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:site_name" content="Barbearia Elite">
+    <meta property="og:title" content="Galeria | Barbearia Elite">
+    <meta property="og:description" content="Veja cortes e barbas feitos na Barbearia Elite e agende o seu.">
+    <meta property="og:url" content="https://AndreJundiai.github.io/barbearia-sistema-pro/galeria/">
+    <meta property="og:image" content="https://AndreJundiai.github.io/barbearia-sistema-pro/images/hero.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+
+    
+    <link rel="manifest" href="https://AndreJundiai.github.io/barbearia-sistema-pro/manifest.webmanifest">
+    <meta name="theme-color" content="#0b0b0c">
+    <link rel="icon" href="https://AndreJundiai.github.io/barbearia-sistema-pro/favicon.ico">
+    <link rel="apple-touch-icon" href="https://AndreJundiai.github.io/barbearia-sistema-pro/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Barbearia Elite">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="preload" as="style" href="https://AndreJundiai.github.io/barbearia-sistema-pro/build/assets/app-ZldnXdSQ.css" /><link rel="modulepreload" as="script" href="https://AndreJundiai.github.io/barbearia-sistema-pro/build/assets/app-BPrTyeqd.js" /><link rel="stylesheet" href="https://AndreJundiai.github.io/barbearia-sistema-pro/build/assets/app-ZldnXdSQ.css" /><script type="module" src="https://AndreJundiai.github.io/barbearia-sistema-pro/build/assets/app-BPrTyeqd.js"></script>    <style>html { scroll-behavior: smooth; }</style>
+    </head>
+<body class="bg-ink text-neutral-200 font-sans min-h-screen flex flex-col">
+
+    
+    <header x-data="{ open: false, scrolled: false }" @scroll.window="scrolled = window.scrollY > 20"
+            :class="scrolled || open ? 'bg-ink/90 backdrop-blur-xl border-b hairline' : 'bg-transparent'"
+            class="fixed top-0 inset-x-0 z-40 transition-colors duration-300" style="padding-top: env(safe-area-inset-top)">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="https://AndreJundiai.github.io/barbearia-sistema-pro" class="font-display text-lg sm:text-xl font-bold tracking-wide text-gold">
+                Barbearia Elite
+            </a>
+
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-neutral-300">
+                <a href="https://AndreJundiai.github.io/barbearia-sistema-pro#servicos" class="hover:text-gold transition-colors">Serviços</a>
+                <a href="https://AndreJundiai.github.io/barbearia-sistema-pro#equipe" class="hover:text-gold transition-colors">Equipe</a>
+                <a href="https://AndreJundiai.github.io/barbearia-sistema-pro/galeria/" class="hover:text-gold transition-colors">Galeria</a>
+                <a href="https://AndreJundiai.github.io/barbearia-sistema-pro#contato" class="hover:text-gold transition-colors">Contato</a>
+                                <a href="https://AndreJundiai.github.io/barbearia-sistema-pro/agendar/" class="bg-gold text-ink font-semibold px-5 py-2.5 rounded-full hover:bg-gold-300 transition-colors">Agendar horário</a>
+            </nav>
+
+            <div class="flex items-center gap-2 md:hidden">
+                <a href="https://AndreJundiai.github.io/barbearia-sistema-pro/agendar/" class="bg-gold text-ink text-sm font-semibold px-4 py-2 rounded-full">Agendar</a>
+                <button @click="open = !open" class="p-2 text-neutral-300" aria-label="Abrir menu">
+                    <svg x-show="!open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+                    <svg x-show="open" x-cloak class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+            </div>
+        </div>
+        <nav x-show="open" x-cloak x-transition class="md:hidden border-t hairline px-4 py-4 space-y-1 text-base">
+            <a @click="open=false" href="https://AndreJundiai.github.io/barbearia-sistema-pro#servicos" class="block py-2.5 text-neutral-200">Serviços e preços</a>
+            <a @click="open=false" href="https://AndreJundiai.github.io/barbearia-sistema-pro#equipe" class="block py-2.5 text-neutral-200">Equipe</a>
+            <a href="https://AndreJundiai.github.io/barbearia-sistema-pro/galeria/" class="block py-2.5 text-neutral-200">Galeria</a>
+            <a @click="open=false" href="https://AndreJundiai.github.io/barbearia-sistema-pro#contato" class="block py-2.5 text-neutral-200">Contato e endereço</a>
+                    </nav>
+    </header>
+
+    <main class="flex-1">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-28 pb-20">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+            <div class="text-gold text-xs font-semibold uppercase tracking-[0.25em] mb-3">Galeria</div>
+            <h1 class="font-display text-4xl sm:text-5xl font-bold text-white">Nossos trabalhos</h1>
+        </div>
+        <div class="flex gap-3">
+                        <a href="https://AndreJundiai.github.io/barbearia-sistema-pro/agendar/" class="bg-gold text-ink font-semibold px-6 py-3 rounded-full text-sm">Quero esse estilo</a>
+        </div>
+    </div>
+
+    
+            <div class="rounded-2xl border border-dashed border-white/15 py-20 text-center text-neutral-500">
+            Nossa galeria está sendo preparada. Enquanto isso, <a href="https://AndreJundiai.github.io/barbearia-sistema-pro/agendar/" class="text-gold underline">agende seu horário</a>.
+        </div>
+    </div>
+    </main>
+
+    
+        <footer class="border-t hairline bg-black/40 mt-auto">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid gap-10 sm:grid-cols-3 text-sm">
+            <div>
+                <div class="font-display text-xl text-gold mb-3">Barbearia Elite</div>
+                <p class="text-neutral-400 leading-relaxed">Estilo &amp; Tradição. Agende online em menos de 1 minuto.</p>
+            </div>
+            <div>
+                <div class="text-neutral-500 uppercase tracking-widest text-xs font-semibold mb-3">Funcionamento</div>
+                <p class="text-neutral-300">Seg a Sáb</p>
+                <p class="text-neutral-300">09:00 às 19:30</p>
+                            </div>
+            <div>
+                <div class="text-neutral-500 uppercase tracking-widest text-xs font-semibold mb-3">Links</div>
+                <ul class="space-y-2 text-neutral-300">
+                    <li><a href="https://AndreJundiai.github.io/barbearia-sistema-pro/agendar/" class="hover:text-gold">Agendar horário</a></li>
+                                                            <li><a href="https://AndreJundiai.github.io/barbearia-sistema-pro/privacidade/" class="hover:text-gold">Política de privacidade</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="border-t hairline py-5 text-center text-xs text-neutral-600 pb-safe">
+            &copy; 2026 Barbearia Elite. Todos os direitos reservados.
+        </div>
+    </footer>
+    
+    
+    
+    
+    <div x-data="installPrompt()" x-show="visible" x-cloak x-transition
+         class="fixed inset-x-3 z-50 sm:left-auto sm:right-6 sm:w-96 bg-ink-700 border border-gold/30 rounded-2xl p-4 shadow-2xl flex items-center gap-3"
+         style="bottom: max(1rem, env(safe-area-inset-bottom))">
+        <img src="https://AndreJundiai.github.io/barbearia-sistema-pro/icons/icon-192.png" alt="" class="w-12 h-12 rounded-xl">
+        <div class="flex-1 min-w-0">
+            <div class="font-semibold text-white text-sm">Instale nosso app</div>
+            <div class="text-xs text-neutral-400">Agende mais rápido direto da tela inicial.</div>
+        </div>
+        <button @click="dismiss()" class="text-neutral-500 text-xs px-2 py-2">Agora não</button>
+        <button @click="install()" class="bg-gold text-ink text-sm font-semibold px-3 py-2 rounded-lg">Instalar</button>
+    </div>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => navigator.serviceWorker.register('https:\/\/AndreJundiai.github.io\/barbearia-sistema-pro\/sw.js').catch(() => {}));
+        }
+        function installPrompt() {
+            return {
+                visible: false, deferred: null,
+                init() {
+                    let dismissed = false;
+                    try { dismissed = localStorage.getItem('install-dismissed') === '1'; } catch (e) {}
+                    window.addEventListener('beforeinstallprompt', (e) => {
+                        e.preventDefault();
+                        this.deferred = e;
+                        if (!dismissed) setTimeout(() => this.visible = true, 8000);
+                    });
+                },
+                async install() {
+                    this.visible = false;
+                    if (!this.deferred) return;
+                    this.deferred.prompt();
+                    await this.deferred.userChoice;
+                    this.deferred = null;
+                },
+                dismiss() {
+                    this.visible = false;
+                    try { localStorage.setItem('install-dismissed', '1'); } catch (e) {}
+                },
+            };
+        }
+    </script>
+    </body>
+</html>
