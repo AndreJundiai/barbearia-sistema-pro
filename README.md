@@ -32,6 +32,9 @@ php artisan test
 O `Dockerfile` compila o front-end, instala as dependências e o `deployment/init.sh`
 roda migrations, seed (idempotente), storage link, caches e o agendador de lembretes.
 
+Banco de dados: PostgreSQL gratuito no [Neon](https://neon.com) (o banco grátis do Render expira em 30 dias).
+Copie a *connection string* do Neon (região AWS US East 2 / Ohio, sem connection pooling) para `DATABASE_URL`.
+
 Variáveis importantes: `APP_KEY`, `APP_URL`, `DATABASE_URL`, `MERCADO_PAGO_PUBLIC_KEY`,
 `MERCADO_PAGO_ACCESS_TOKEN`, `TWILIO_*` (lembretes), `MAIL_*` (e-mails).
 Webhook do Mercado Pago: `https://SEU-SITE/webhooks/mercadopago`.
