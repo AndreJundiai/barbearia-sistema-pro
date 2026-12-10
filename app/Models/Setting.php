@@ -53,6 +53,12 @@ class Setting extends Model
             static::updateOrCreate(['key' => $key], ['value' => $value]);
         }
 
+        static::flush();
+    }
+
+    /** Descarta os valores em memória/cache (ex.: depois de desfazer uma transação). */
+    public static function flush(): void
+    {
         Cache::forget(self::CACHE_KEY);
         static::$memo = null;
     }

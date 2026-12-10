@@ -13,6 +13,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
+use MercadoPago\Client\Payment\PaymentClient;
+use MercadoPago\MercadoPagoConfig;
 
 class GuestBookingController extends Controller
 {
@@ -21,34 +23,15 @@ class GuestBookingController extends Controller
         private AppointmentService $appointments,
     ) {}
 
-    public function index(Request $request)
+    public function index()
     {
-        $services = Service::active()->ordered()->get();
-        $hairdressers = Hairdresser::active()->orderBy('name')->get();
-        $mpPublicKey = config('services.mercadopago.public_key');
-        $settings = Setting::all_values();
-
-        // Próximos dias em que a barbearia abre (para o seletor de datas)
-        $days = collect(range(0, (int) $settings['booking_days_ahead']))
-            ->map(fn ($i) => now()->startOfDay()->addDays($i))
-            ->filter(fn (Carbon $d) => $this->agenda->isOpenOn($d))
-            ->values()
-            ->map(fn (Carbon $d) => [
-                'date' => $d->format('Y-m-d'),
-                'weekday' => $d->isToday() ? 'Hoje' : ($d->isTomorrow() ? 'Amanhã' : ucfirst($d->translatedFormat('D'))),
-                'day' => $d->format('d'),
-                'month' => ucfirst($d->translatedFormat('M')),
-            ]);
-
         return view('booking.index', [
-            'services' => $services,
-            'hairdressers' => $hairdressers,
-            'mpPublicKey' => $mpPublicKey,
+            'services' => Service::active()->ordered()->get(),
+            'hairdressers' => Hairdresser::active()->orderBy('name')->get(),
+            'mpPublicKey' => config('services.mercadopago.public_key'),
             'paymentsEnabled' => ! empty(config('services.mercadopago.access_token')),
-            'allowPayLater' => (bool) $settings['allow_pay_later'],
-            'days' => $days,
-            'preselectedService' => $request->integer('servico') ?: null,
-            'preselectedHairdresser' => $request->integer('profissional') ?: null,
+            'allowPayLater' => (bool) Setting::get('allow_pay_later'),
+            'days' => $this->agenda->bookableDays(),
         ]);
     }
 
@@ -193,8 +176,8 @@ class GuestBookingController extends Controller
         // Se o webhook não chegou, consulta o Mercado Pago diretamente
         if ($appointment->payment_status !== 'paid' && $appointment->payment_id && config('services.mercadopago.access_token')) {
             try {
-                \MercadoPago\MercadoPagoConfig::setAccessToken(config('services.mercadopago.access_token'));
-                $payment = (new \MercadoPago\Client\Payment\PaymentClient())->get((int) $appointment->payment_id);
+                MercadoPagoConfig::setAccessToken(config('services.mercadopago.access_token'));
+                $payment = (new PaymentClient)->get((int) $appointment->payment_id);
                 if (($payment->status ?? null) === 'approved') {
                     $this->appointments->markPaid($appointment->load('service', 'customer'));
                     $this->appointments->notify($appointment, 'confirmation');
@@ -234,8 +217,8 @@ class GuestBookingController extends Controller
 
     private function chargeMercadoPago(Request $request, array $data, Service $service, ?string $email): array
     {
-        \MercadoPago\MercadoPagoConfig::setAccessToken(config('services.mercadopago.access_token'));
-        $client = new \MercadoPago\Client\Payment\PaymentClient();
+        MercadoPagoConfig::setAccessToken(config('services.mercadopago.access_token'));
+        $client = new PaymentClient;
 
         $payload = [
             'transaction_amount' => (float) $service->price,
