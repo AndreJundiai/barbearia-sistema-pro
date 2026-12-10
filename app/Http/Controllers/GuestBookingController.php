@@ -21,7 +21,7 @@ class GuestBookingController extends Controller
         private AppointmentService $appointments,
     ) {}
 
-    public function index(Request $request)
+    public function index()
     {
         $payments = $this->paymentConfig();
 
@@ -33,8 +33,6 @@ class GuestBookingController extends Controller
             'allowPayLater' => (bool) Setting::get('allow_pay_later'),
             'days' => $this->agenda->bookableDays(),
             'endpoints' => $this->endpoints(),
-            'preselectedService' => $request->integer('servico') ?: null,
-            'preselectedHairdresser' => $request->integer('profissional') ?: null,
         ]);
     }
 

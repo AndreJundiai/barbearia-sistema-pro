@@ -25,7 +25,8 @@ class ExportStaticSite extends Command
     protected $signature = 'site:export
         {--api= : Endereço do sistema Laravel publicado (ex.: https://barbearia.onrender.com)}
         {--base= : Endereço onde o site estático ficará (ex.: https://usuario.github.io/repositorio)}
-        {--out=dist : Pasta de saída}';
+        {--out=dist : Pasta de saída}
+        {--fallback-local : Se a API não responder, usa os dados do banco local em vez de falhar}';
 
     protected $description = 'Exporta o site público como HTML estático (GitHub Pages)';
 
@@ -53,21 +54,27 @@ class ExportStaticSite extends Command
         }
 
         $catalog = $this->fetchCatalog($api);
-        if (! $catalog) {
+        if (! $catalog && ! $this->option('fallback-local')) {
             $this->error("Não foi possível ler os dados em {$api}/api/agenda. O sistema está no ar?");
 
             return self::FAILURE;
+        }
+        if (! $catalog) {
+            // A página de agendamento recarrega os dados reais da API quando ela voltar
+            $this->warn("API indisponível em {$api}: gerando com os dados locais.");
         }
 
         File::deleteDirectory($out);
         File::ensureDirectoryExists($out);
 
-        $this->configureFor($api, $base, $catalog);
+        $this->configureFor($api, $base, $catalog ?? []);
 
         // Os dados da API entram só durante a renderização: a transação é desfeita no fim
         DB::beginTransaction();
         try {
-            $this->importCatalog($catalog);
+            if ($catalog) {
+                $this->importCatalog($catalog);
+            }
             foreach (self::PAGES as $path => $file) {
                 File::ensureDirectoryExists(dirname("$out/$file"));
                 File::put("$out/$file", $this->render($path, $base));
@@ -79,7 +86,7 @@ class ExportStaticSite extends Command
         }
 
         $this->copyAssets($out);
-        File::put("$out/manifest.webmanifest", $this->manifest($catalog['settings']['shop_name'] ?? null));
+        File::put("$out/manifest.webmanifest", $this->manifest($catalog['settings']['shop_name'] ?? Setting::get('shop_name')));
         File::copy("$out/index.html", "$out/404.html");
         File::put("$out/.nojekyll", ''); // o Pages não deve processar a pasta como Jekyll
 

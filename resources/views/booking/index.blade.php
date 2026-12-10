@@ -292,8 +292,10 @@ function booking() {
                 if (saved) this.client = { ...this.client, ...saved, notes: '' };
             } catch (e) {}
 
-            const pre = @json($preselectedService);
-            const preH = @json($preselectedHairdresser);
+            // Lido no navegador: funciona também no site estático (GitHub Pages)
+            const query = new URLSearchParams(window.location.search);
+            const pre = Number(query.get('servico')) || null;
+            const preH = Number(query.get('profissional')) || null;
             const s = this.services.find(x => x.id === pre);
             const h = this.hairdressers.find(x => x.id === preH);
             if (s) { this.service = s; this.step = 2; }

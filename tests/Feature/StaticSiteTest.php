@@ -129,4 +129,24 @@ class StaticSiteTest extends TestCase
             ->expectsOutputToContain('Não foi possível ler os dados')
             ->assertFailed();
     }
+
+    public function test_export_can_fall_back_to_local_data_when_api_is_down(): void
+    {
+        Http::fake(['*' => Http::response('', 500)]);
+        Sleep::fake();
+        $out = storage_path('framework/testing/pages-fallback');
+        File::deleteDirectory($out);
+
+        $this->artisan('site:export', [
+            '--api' => 'https://api.exemplo.com',
+            '--base' => 'https://x.github.io/r',
+            '--out' => $out,
+            '--fallback-local' => true,
+        ])->expectsOutputToContain('dados locais')->assertSuccessful();
+
+        $home = File::get("$out/index.html");
+        $this->assertStringContainsString('Corte', $home, 'usa o catálogo do banco local');
+        $booking = str_replace('\/', '/', File::get("$out/agendar/index.html"));
+        $this->assertStringContainsString('https://api.exemplo.com/api/agendar', $booking, 'agendamento continua indo para a API');
+    }
 }
